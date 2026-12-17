@@ -1,9 +1,14 @@
 FROM mcr.microsoft.com/playwright/python:v1.65.3-noble
 # python==3.12.3
 
-# RUN apt update
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r ./requirements.txt
+
+# Ubuntu security fixes not yet in the Playwright image. After pip: the upgrade puts back
+# the EXTERNALLY-MANAGED file that Playwright removes, and pip then refuses to run
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
 
 ARG GIT_SHA
 ARG GIT_TAG
